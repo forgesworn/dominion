@@ -2,6 +2,8 @@
 
 > Epoch-based encrypted access control for Nostr. Tiered audiences, key rotation, and revocable access -- all on standard Nostr relays. HKDF-derived content keys per epoch/tier, AES-256-GCM encryption, Shamir secret sharing for key recovery. Zero custom relay software required.
 
+Needs: Node.js 20.19+. Nostr relays and a Nostr private key to publish vaults and key shares; the encryption itself needs no network. No money, no account.
+
 GitHub: https://github.com/forgesworn/dominion
 
 ESM-only. Requires Node.js 20.19+. Two subpath exports: `dominion-protocol` (main), `dominion-protocol/nostr`.

@@ -4,6 +4,8 @@
 
 > Your content. Your keys. Your rules. No platform required.
 
+**Needs:** Node.js 20.19+. Nostr relays and a Nostr private key to publish vaults and key shares; the encryption itself needs no network. No money, no account.
+
 [![npm](https://img.shields.io/npm/v/dominion-protocol)](https://www.npmjs.com/package/dominion-protocol)
 [![CI](https://github.com/forgesworn/dominion/actions/workflows/ci.yml/badge.svg)](https://github.com/forgesworn/dominion/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
