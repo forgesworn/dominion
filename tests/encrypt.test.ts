@@ -90,8 +90,9 @@ describe('blob encryption', () => {
 
   it('throws on corrupted base64 string encryption', () => {
     const ciphertext = encrypt('hello', ck);
-    // Corrupt a character in the middle
-    const corrupted = `${ciphertext.slice(0, 10)}X${ciphertext.slice(11)}`;
+    // The 12-byte IV occupies 16 base64 characters. Always change the next one.
+    const replacement = ciphertext[16] === 'A' ? 'B' : 'A';
+    const corrupted = `${ciphertext.slice(0, 16)}${replacement}${ciphertext.slice(17)}`;
     expect(() => decrypt(corrupted, ck)).toThrow();
   });
 
