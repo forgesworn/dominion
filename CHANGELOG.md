@@ -1,3 +1,11 @@
+## 1.2.0 (2026-12-13)
+
+### Features
+
+- accept a trusted threshold for content key recovery (#68)
+
+
+
 ## [1.1.1](https://github.com/forgesworn/dominion/compare/v1.1.0...v1.1.1) (2026-04-12)
 
 
