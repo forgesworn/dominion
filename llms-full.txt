@@ -80,7 +80,8 @@ Shamir secret sharing (GF(256)):
 - splitSecret(secret, threshold, totalShares) -> ShamirShare[] -- split any secret (re-exported from @forgesworn/shamir-core)
 - reconstructSecret(shares, threshold) -> Uint8Array -- reconstruct from at least threshold shares (re-exported from @forgesworn/shamir-core)
 - splitCK(ck, threshold, total) -> CKShare[] -- split a 32-byte content key
-- reconstructCK(shares) -> Uint8Array -- reconstruct content key from shares
+- reconstructCK(shares, threshold) -> Uint8Array -- pass the original integer threshold (2–255) from trusted configuration. Requires at least that many shares. Uses only the first threshold entries and requires 32 bytes per share.
+- reconstructCK(shares) is deprecated. It assumes the supplied share count is the threshold and can silently return the wrong key. Encoded shares carry no threshold. Verify recovery using authenticated content.
 - encodeCKShare(share) -> string -- encode as "index:hexdata"
 - decodeCKShare(encoded) -> CKShare -- decode from "index:hexdata"
 
@@ -229,7 +230,7 @@ const shares = splitCK(ck, 2, 3);
 const encoded = shares.map(encodeCKShare); // ["1:ab12...", "2:cd34...", "3:ef56..."]
 
 // Reconstruct from any 2 shares
-const recovered = reconstructCK(encoded.slice(0, 2).map(decodeCKShare));
+const recovered = reconstructCK(encoded.slice(0, 2).map(decodeCKShare), 2);
 ```
 
 ### Manage vault configuration
@@ -291,6 +292,7 @@ All functions throw descriptive Error instances on invalid input:
 - deriveContentKey: "Private key must be 64 lowercase hex characters", "Epoch ID must not be empty", "Tier must not be empty", "Epoch ID must not contain \":tier:\" delimiter", "Tier must not contain colons"
 - encrypt/decrypt: "Content key must be 32 bytes", "Ciphertext too short"
 - splitCK: "Content key must be 32 bytes"
+- reconstructCK also checks the share array, threshold range, minimum count and 32-byte share length before recovery.
 - splitSecret (from @forgesworn/shamir-core): "Threshold must be in [2, 255]", "Number of shares must be >= threshold", "Number of shares must be <= 255", "Secret must not be empty"
 - reconstructSecret (from @forgesworn/shamir-core): "Need at least {threshold} shares, got {n}", "Invalid share ID: must be an integer in [1, 255]", messages beginning "Duplicate share IDs detected" and "Inconsistent share lengths", and "Share threshold ({a}) does not match supplied threshold ({b})"
 - decodeCKShare: "Invalid CK share: missing colon separator", "Invalid CK share: bad index", "Invalid CK share: bad hex data", "Invalid CK share: data must be 32 bytes (64 hex chars)"

@@ -197,7 +197,7 @@ Individual grantees (`config.individualGrants`) sit outside the tier lists, so s
 
 ### Shamir Secret Sharing
 
-Split Content Keys across multiple parties or relays for redundancy:
+Split Content Keys across multiple parties or relays for redundancy. Store the original threshold in trusted configuration alongside your recovery instructions. Each encoded share contains only its index and key share bytes.
 
 ```typescript
 import { splitCK, reconstructCK, encodeCKShare, decodeCKShare } from 'dominion-protocol';
@@ -206,8 +206,12 @@ const shares = splitCK(ck, 2, 3);           // 2-of-3 threshold
 const encoded = shares.map(encodeCKShare);   // ["1:ab12...", "2:cd34...", "3:ef56..."]
 
 const decoded = encoded.slice(0, 2).map(decodeCKShare);
-const recovered = reconstructCK(decoded);    // original CK
+const recovered = reconstructCK(decoded, 2); // threshold from trusted configuration
 ```
+
+Pass an integer from 2 to 255. Fewer shares than required cause an error. Recovery uses only the first `threshold` entries and checks that each contains 32 bytes. Verify the result by decrypting authenticated content before using the key.
+
+The deprecated `reconstructCK(shares)` call uses the supplied share count as its threshold. It can silently return the wrong key if you provide too few shares. The `index:hexdata` format cannot tell you whether a supplied threshold is correct.
 
 ## Architecture
 

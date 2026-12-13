@@ -43,6 +43,46 @@ describe('splitCK / reconstructCK', () => {
     expect(() => reconstructCK([shares[0]])).toThrow();
   });
 
+  it('requires the trusted threshold after a round trip through index:hexdata', () => {
+    const shares = splitCK(TEST_CK, 3, 5).map(encodeCKShare).map(decodeCKShare);
+    expect(() => reconstructCK([shares[4], shares[0]], 3)).toThrow('Need at least 3 shares');
+    expect(reconstructCK([shares[4], shares[0], shares[2]], 3)).toEqual(TEST_CK);
+  });
+
+  it('uses only the requested subset and rejects duplicate IDs within it', () => {
+    const shares = splitCK(TEST_CK, 2, 3);
+    expect(reconstructCK([shares[0], shares[2], shares[0]], 2)).toEqual(TEST_CK);
+    expect(() => reconstructCK([shares[0], shares[0], shares[2]], 2)).toThrow('Duplicate share IDs');
+  });
+
+  it('recovers a 255-of-255 set in reverse order', () => {
+    const shares = splitCK(TEST_CK, 255, 255).reverse();
+    expect(reconstructCK(shares, 255)).toEqual(TEST_CK);
+  });
+
+  it('keeps the original index:hexdata format and one-argument recovery', () => {
+    // Fixed 3-of-5 set from dominion-protocol 1.1.2.
+    const encoded = [
+      '1:136723ef135703cf7327434f7377636f93a763afd397438fb3e7c3cff3f7e3ef',
+      '3:7122122f8c2f2f12f1025234ccaf6f0931a2bf3497af8209ea82a47417ef9949',
+      '5:dcb706a0ff8968ced1acbdf64469d398eada447be5e42a15cbc112c0055f7cae',
+    ];
+    const decoded = encoded.map(decodeCKShare);
+    expect(reconstructCK(decoded, 3)).toEqual(TEST_CK);
+    expect(reconstructCK(decoded)).toEqual(TEST_CK);
+    expect(decoded.map(encodeCKShare)).toEqual(encoded);
+  });
+
+  it.each([1, 256, 2.5, NaN, '2', null, undefined])('rejects an invalid explicit threshold (%s)', (threshold) => {
+    const shares = splitCK(TEST_CK, 2, 3);
+    expect(() => reconstructCK(shares, threshold as number)).toThrow(/threshold/i);
+  });
+
+  it('checks the content key size before recovering with a trusted threshold', () => {
+    const shares = [1, 2].map((index) => ({ index, data: new Uint8Array(31) }));
+    expect(() => reconstructCK(shares, 2)).toThrow('32 bytes');
+  });
+
   it('rejects non-32-byte input', () => {
     expect(() => splitCK(new Uint8Array(16), 2, 3)).toThrow('Content key must be 32 bytes');
     expect(() => splitCK(new Uint8Array(0), 2, 3)).toThrow('Content key must be 32 bytes');
