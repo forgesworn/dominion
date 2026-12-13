@@ -143,7 +143,8 @@ const secret = 'Sensitive institutional document';
 const ciphertext = encrypt(secret, ck);
 
 // --- Split CK into 3 shares (2-of-3 threshold) ---
-const shares  = splitCK(ck, 2, 3);
+const threshold = 2; // Retain in trusted recovery configuration.
+const shares  = splitCK(ck, threshold, 3);
 const encoded = shares.map(encodeCKShare);
 // encoded = ["1:ab12cd34...", "2:ef56gh78...", "3:ij90kl12..."]
 // Distribute each encoded share to a different custodian / relay / device.
@@ -153,7 +154,7 @@ const encoded = shares.map(encodeCKShare);
 
 // --- Later: reconstruct from any 2 shares ---
 const twoShares  = encoded.slice(0, 2).map(decodeCKShare);
-const recovered  = reconstructCK(twoShares);
+const recovered  = reconstructCK(twoShares, threshold);
 
 // --- Decrypt ---
 const plaintext = decrypt(ciphertext, recovered);
